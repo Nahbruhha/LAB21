@@ -1,9 +1,50 @@
 #include <windows.h>
-
+#include <stdio.h>
+#include <stdlib.h>
+HWND n1, n2;
 /* This is where all the input to the window goes to */
 LRESULT CALLBACK WndProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam) {
 	switch(Message) {
-		
+    case WM_CREATE: {
+      CreateWindow("STATIC", "Please input two numbers", WS_CHILD | WS_VISIBLE | SS_CENTER, 45, 10, 200, 20, hwnd, NULL, NULL, NULL);
+		 n1 = CreateWindow("EDIT", "", WS_BORDER | WS_CHILD | WS_VISIBLE, 70, 40, 150, 25, hwnd, NULL, NULL, NULL);
+		 n2 = CreateWindow("EDIT", "", WS_BORDER | WS_CHILD | WS_VISIBLE, 70, 70, 150, 25, hwnd, NULL, NULL, NULL);
+
+		CreateWindow("BUTTON", "+", WS_VISIBLE | WS_CHILD, 70, 110, 30, 30, hwnd, (HMENU)1, NULL, NULL);
+        CreateWindow("BUTTON", "-", WS_VISIBLE | WS_CHILD, 110, 110, 30, 30, hwnd, (HMENU)2, NULL, NULL);
+        CreateWindow("BUTTON", "*", WS_VISIBLE | WS_CHILD, 150, 110, 30, 30, hwnd, (HMENU)3, NULL, NULL);
+        CreateWindow("BUTTON", "/", WS_VISIBLE | WS_CHILD, 190, 110, 30, 30, hwnd, (HMENU)4, NULL, NULL);
+		break;
+    }
+	case WM_COMMAND: {
+            if (LOWORD(wParam) >= 1 && LOWORD(wParam) <= 4) {
+                char val1[20], val2[20], resStr[50];
+
+                GetWindowText(n1, val1, 20);
+                GetWindowText(n2, val2, 20);
+
+                double n1 = atof(val1);
+                double n2 = atof(val2);
+                double result = 0;
+
+                
+                if (LOWORD(wParam) == 1) result = n1 + n2;
+                if (LOWORD(wParam) == 2) result = n1 - n2;
+                if (LOWORD(wParam) == 3) result = n1 * n2;
+                if (LOWORD(wParam) == 4) {
+                    if(n2 != 0) result = n1 / n2;
+                    else {
+                        MessageBox(hwnd, "Error: Divide by Zero", "Result", MB_OK | MB_ICONERROR);
+                        return 0;
+                    }
+                }
+
+                
+                sprintf(resStr, "%f", result);
+                MessageBox(hwnd, resStr, "Result", MB_OK);
+            }
+            break;
+		}
 		/* Upon destruction, tell the main thread to stop */
 		case WM_DESTROY: {
 			PostQuitMessage(0);
@@ -31,7 +72,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	wc.hCursor	 = LoadCursor(NULL, IDC_ARROW);
 	
 	/* White, COLOR_WINDOW is just a #define for a system color, try Ctrl+Clicking it */
-	wc.hbrBackground = (HBRUSH)(COLOR_WINDOW+1);
+	wc.hbrBackground = CreateSolidBrush(RGB(30, 144, 255));
 	wc.lpszClassName = "WindowClass";
 	wc.hIcon	 = LoadIcon(NULL, IDI_APPLICATION); /* Load a standard icon */
 	wc.hIconSm	 = LoadIcon(NULL, IDI_APPLICATION); /* use the name "A" to use the project icon */
@@ -41,11 +82,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		return 0;
 	}
 
-	hwnd = CreateWindowEx(WS_EX_CLIENTEDGE,"WindowClass","Caption",WS_VISIBLE|WS_OVERLAPPEDWINDOW,
+	hwnd = CreateWindowEx(WS_EX_CLIENTEDGE,"WindowClass","Calculator",WS_VISIBLE | WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU,
 		CW_USEDEFAULT, /* x */
 		CW_USEDEFAULT, /* y */
-		640, /* width */
-		480, /* height */
+		300, /* width */
+		300, /* height */
 		NULL,NULL,hInstance,NULL);
 
 	if(hwnd == NULL) {
